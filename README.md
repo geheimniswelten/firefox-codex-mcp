@@ -441,3 +441,7 @@ Das Firefox-Add-on unter `about:addons` separat entfernen. Eventuell übersprung
 Die lokale Vorbereitung umfasst Add-on-Einrichtung, Registrierungsskripte, ein unsigniertes Erweiterungspaket und ein nachvollziehbar baubares Quellpaket. Upload, Signierung und Veröffentlichung bei Mozilla sind ein gesonderter, noch nicht ausgeführter Schritt.
 
 - [ ] Nach ausdrücklicher Entscheidung eine von Mozilla signierte XPI anbieten, öffentlich gelistet oder zur eigenen Verteilung. Vorbereitung: [docs/AMO-submission.md](docs/AMO-submission.md).
+
+### Entladezustand beim Verschieben
+
+Beim Verschieben von Tabs oder Gruppen, beim Gruppieren und beim Übernehmen eines Tabs in ein neues Fenster bleibt der ursprüngliche Entladezustand erhalten. Zuvor entladene Tabs werden nach dem gesamten Tool-Aufruf wieder entladen, sofern sie dann inaktiv sind. Bereits geladene Tabs werden nicht zusätzlich entladen. Die Antwort enthält discardRestoration; fehlgeschlagene Wiederherstellungen werden mit Fehlergrund und partialFailure gemeldet. Zusammengehörige Tabs möglichst mit einem einzigen Batch-Aufruf verschieben.

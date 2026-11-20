@@ -339,6 +339,82 @@ test('all IDs and mutation fields are validated before side effects; failures ar
   assert.throws(() => validate('create_window', { url: ['https://ok.test/'], tabId: 1 }), { code: 'INVALID_PARAMS' });
 });
 
+test('batch moves restore initially discarded tabs after final activation and leave loaded tabs alone', async () => {
+  const browser = mockBrowser([{ id: 1, discarded: true }, { id: 2, discarded: true }, { id: 3, discarded: false }, { id: 4, discarded: true }]);
+  let finished = false;
+  browser.tabs.move = async ids => {
+    for (const id of ids) { browser.tabMap.get(id).discarded = false; browser.tabMap.get(id).active = true; }
+    for (const id of ids) browser.tabMap.get(id).active = id === 2;
+    finished = true;
+  };
+  const discard = browser.tabs.discard.bind(browser.tabs);
+  browser.tabs.discard = async id => { assert.equal(finished, true); assert.equal(id, 1); await discard(id); };
+  const service = createService(browser);
+  const result = await service.handle('move_tabs', { tabIds: [1, 2, 3], windowId: 2, index: -1 });
+  assert.deepEqual(result.results.map(row => [row.tabId, row.result.discarded]), [[1, true], [2, false], [3, false]]);
+  assert.deepEqual(result.discardRestoration.map(row => [row.tabId, row.status]), [[1, 'restored'], [2, 'active']]);
+  assert.equal(browser.tabMap.get(4).discarded, true);
+  assert.equal(result.results[0].result.discardSource, 'this-extension');
+  assert.notEqual(result.partialFailure, true);
+});
+
+test('discard restoration is verified and refusals are reported alongside successful moves', async () => {
+  const browser = mockBrowser([{ id: 1, discarded: true }, { id: 2, discarded: true }]);
+  browser.tabs.move = async () => { for (const tab of browser.tabMap.values()) tab.discarded = false; };
+  browser.tabs.discard = async id => { if (id === 2) browser.tabMap.get(id).discarded = true; };
+  const result = await createService(browser).handle('move_tabs', { tabIds: [1, 2], index: -1 });
+  assert.equal(result.partialFailure, true);
+  assert.equal(result.discardRestoration[0].error.code, 'DISCARD_REFUSED');
+  assert.equal(result.discardRestoration[1].status, 'restored');
+  assert.equal(result.results[0].result.discarded, false);
+  assert.equal(result.results[1].result.discarded, true);
+});
+
+test('partial native move failure still restores unloaded state and reports current state', async () => {
+  const browser = mockBrowser([{ id: 1, discarded: true }]);
+  browser.tabs.move = async () => { browser.tabMap.get(1).discarded = false; throw new Error('partial move'); };
+  const result = await createService(browser).handle('move_tabs', { tabIds: [1], index: -1 });
+  assert.equal(result.partialFailure, true); assert.equal(result.stateMayHaveChanged, true);
+  assert.equal(result.results[0].current.discarded, true);
+  assert.equal(result.discardRestoration[0].status, 'restored');
+});
+
+test('cancellation prevents restoration writes and preserved tabs need no new discard', async () => {
+  const browser = mockBrowser([{ id: 1, discarded: true }]);
+  const service = createService(browser);
+  const preserved = await service.handle('move_tabs', { tabIds: [1], index: -1 });
+  assert.equal(preserved.discardRestoration[0].status, 'preserved');
+  let cancelled = false;
+  browser.tabs.move = async () => { browser.tabMap.get(1).discarded = false; cancelled = true; };
+  const result = await service.handle('move_tabs', { tabIds: [1], index: -1 }, { assertLive() { if (cancelled) throw Object.assign(new Error('cancelled'), { code: 'MCP_DISABLED' }); } });
+  assert.equal(result.discardRestoration[0].error.code, 'MCP_DISABLED');
+  assert.equal(browser.calls.some(call => call[0] === 'discard'), false);
+});
+
+test('group moves and grouping restore the initially discarded members', async () => {
+  for (const method of ['move_group', 'group_tabs']) {
+    const browser = mockBrowser([{ id: 1, discarded: true, groupId: 42 }, { id: 2, groupId: 42 }]);
+    const wake = () => { browser.tabMap.get(1).discarded = false; };
+    browser.tabGroups.move = async () => { wake(); return { id: 42, windowId: 2 }; };
+    const group = browser.tabs.group.bind(browser.tabs);
+    browser.tabs.group = async p => { const id = await group(p); wake(); return id; };
+    const result = await createService(browser).handle(method, method === 'move_group' ? { groupId: 42, windowId: 2, index: -1 } : { tabIds: [1, 2], windowId: 2 });
+    assert.equal(browser.tabMap.get(1).discarded, true);
+    assert.equal(browser.tabMap.get(2).discarded, false);
+    assert.equal(result.discardRestoration[0].status, 'restored');
+  }
+});
+
+test('moving a discarded tab into a new window preserves the finally active exception', async () => {
+  for (const active of [false, true]) {
+    const browser = mockBrowser([{ id: 1, discarded: true }]);
+    browser.windows.create = async () => { const tab = browser.tabMap.get(1); Object.assign(tab, { windowId: 2, discarded: false, active }); return { id: 2, tabs: [clone(tab)] }; };
+    const result = await createService(browser).handle('create_window', { tabId: 1 });
+    assert.equal(result.tabs[0].discarded, !active);
+    assert.equal(result.discardRestoration[0].status, active ? 'active' : 'restored');
+  }
+});
+
 test('native grouping creates and updates real Firefox tab groups and keeps native batch moves', async () => {
   const browser = mockBrowser([{ id: 1 }, { id: 2 }]), service = createService(browser); await service.ready;
   const result = await service.handle('group_tabs', { tabIds: [1, 2], windowId: 1, title: 'Work', color: 'cyan', collapsed: true });

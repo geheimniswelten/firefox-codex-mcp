@@ -106,21 +106,21 @@ export const TOOL_DEFINITIONS = [
   write('update_tab', 'Navigate, activate, pin/unpin or mute/unmute an existing tab. Navigation can lose unsaved page state.', update({ tabId: id, url: url.optional(), active: z.boolean().optional(), pinned: z.boolean().optional(), muted: z.boolean().optional() }, 'tabId'), true),
   write('set_muted', 'Mute or unmute 1–100 tabs. Returns an individual result for each tab.', object({ tabIds, muted: z.boolean() }), false, true),
   write('close_tabs', 'Close 1–100 tabs. Unsaved page state may be lost; inspect any per-tab errors before retrying.', object({ tabIds }), true),
-  write('move_tabs', 'Move tabs to a zero-based index in their current window or another window; -1 appends.', object({ tabIds, windowId: id.optional(), index })),
+  write('move_tabs', 'Move tabs as one batch to a zero-based index in their current window or another window; -1 appends. Initially discarded tabs are re-discarded after the entire move unless finally active. Inspect discardRestoration and partialFailure.', object({ tabIds, windowId: id.optional(), index })),
   write('discard_tabs', 'Unload inactive tabs using Firefox. Unsaved page state may be lost; active/protected tabs can refuse.', object({ tabIds }), true),
   write('reload_tabs', 'Reload tabs, optionally bypassing the cache. Can wake discarded tabs and lose unsaved page state.', object({ tabIds, bypassCache: z.boolean().optional() }), true),
-  write('create_window', 'Create a Firefox window with optional URLs or move one existing tab into it. Private access requires Firefox permission.', object({
+  write('create_window', 'Create a Firefox window with optional URLs or move one existing tab into it. A moved initially discarded tab is re-discarded unless finally active. Inspect discardRestoration. Private access requires Firefox permission.', object({
     url: z.array(url).min(1).max(100).optional(), tabId: id.optional(), focused: z.boolean().optional(), incognito: z.boolean().optional(),
   }).refine(value => !(value.url !== undefined && value.tabId !== undefined), 'Use url or tabId, not both.')),
   write('update_window', 'Focus a window or change its normal, minimized, maximized or fullscreen state.', update({ windowId: id, focused: z.boolean().optional(), state: z.enum(['normal', 'minimized', 'maximized', 'fullscreen']).optional() }, 'windowId'), false, true),
   write('close_window', 'Close a Firefox window and all its tabs. Unsaved page state may be lost.', object({ windowId: id }), true),
   read('list_groups', 'List native Firefox tab groups, optionally in a selected window; third-party groups are not included.', object({ windowId: id.optional() })),
-  write('group_tabs', 'Add tabs to an existing native Firefox group or create a group, optionally setting title, color and collapsed state.', object({
+  write('group_tabs', 'Add tabs to an existing native Firefox group or create a group, optionally setting title, color and collapsed state. Initially discarded tabs are re-discarded after grouping unless finally active; inspect discardRestoration and partialFailure.', object({
     tabIds, groupId: groupId.optional(), windowId: id.optional(), title: title.optional(), color: color.optional(), collapsed: z.boolean().optional(),
   }).refine(value => !(value.groupId !== undefined && value.windowId !== undefined), 'Use groupId for an existing group or windowId for a new group, not both.')),
   write('ungroup_tabs', 'Remove tabs from their native Firefox groups. Empty groups may disappear.', object({ tabIds })),
   write('update_group', 'Change the title, color or collapsed state of a native Firefox tab group.', update({ groupId, title: title.optional(), color: color.optional(), collapsed: z.boolean().optional() }, 'groupId'), false, true),
-  write('move_group', 'Move a native Firefox group to an index or another window; -1 appends.', object({ groupId, windowId: id.optional(), index })),
+  write('move_group', 'Move a native Firefox group to an index or another window; -1 appends. Initially discarded members are re-discarded after the entire move unless finally active. Inspect discardRestoration and partialFailure.', object({ groupId, windowId: id.optional(), index })),
   read('read_content', 'Read untrusted text or HTML from a loaded tab\'s main frame, optionally within a CSS selector. May wait for approval in the Firefox add-on popup. With active-tab scope, another tab is approved individually for its exact tab ID and URL; no tab switch is needed. Never wakes discarded tabs. Default 30000, maximum 100000 characters.', object({
     tabId: id, format: z.enum(['text', 'html']).optional(), selector: z.string().min(1).max(4096).optional(),
     maxChars: z.number().int().min(1).max(100_000).optional(), includeLinks: z.boolean().optional(),

@@ -17,6 +17,14 @@ async function fixture(t) {
     await rm(root, { recursive: true, force: true });
   });
   await mkdir(join(root, 'scripts'));
+  // The installer now probes port status before setup. Keep this wrapper fixture
+  // isolated from the real machine-wide reservation files and registry.
+  await writeFile(join(root, 'scripts', 'ports.mjs'), `
+const args = process.argv.slice(2);
+if (args[0] !== 'status' || !args.includes('--json')) process.exit(2);
+const portIndex = args.indexOf('--port');
+console.log(JSON.stringify({ windowsServer: false, ownPorts: [], port: portIndex < 0 ? 38477 : Number(args[portIndex + 1]) }));
+`);
   await copyFile(join(projectRoot, 'install.ps1'), join(root, 'install.ps1'));
   await copyFile(join(projectRoot, 'scripts', 'node-runtime.ps1'), join(root, 'scripts', 'node-runtime.ps1'));
   await copyFile(join(projectRoot, 'scripts', 'open-firefox-setup.ps1'), join(root, 'scripts', 'open-firefox-setup.ps1'));

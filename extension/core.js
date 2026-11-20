@@ -270,6 +270,39 @@
     };
     const formatWindow = async window => ({ ...pick(window, ["id", "focused", "incognito", "type", "state", "alwaysOnTop", "width", "height", "left", "top"]), ...(window.tabs ? { tabs: await Promise.all(window.tabs.map(tab => tracker.format(tab))) } : {}) });
     const getTab = async id => tracker.format(await browser.tabs.get(id));
+    const preserveDiscarded = async (ids, operation, context) => {
+      const previouslyDiscarded = (await Promise.all(ids.map(id => browser.tabs.get(id)))).filter(tab => tab.discarded).map(tab => tab.id);
+      context.assertLive?.();
+      let result;
+      try { result = await operation(); }
+      catch (error) { result = { error: errorData(error), partialFailure: true, stateMayHaveChanged: true }; }
+      const restoration = [];
+      // Restore only after the entire native move/group/window operation has settled.
+      for (const tabId of previouslyDiscarded) {
+        try {
+          let tab = await browser.tabs.get(tabId);
+          if (tab.active) { restoration.push({ tabId, status: "active", discarded: Boolean(tab.discarded) }); continue; }
+          if (tab.discarded) { restoration.push({ tabId, status: "preserved", discarded: true }); continue; }
+          context.assertLive?.();
+          tracker.ownDiscards.add(tabId);
+          try {
+            await browser.tabs.discard(tabId);
+            tab = await browser.tabs.get(tabId);
+            if (!tab.discarded && !tab.active) throw new BridgeError("DISCARD_REFUSED", "Firefox hat den zuvor entladenen Tab nach dem Verschieben nicht wieder entladen.");
+            if (tab.discarded) {
+              const metadata = await tracker.ensure(tab); metadata.discardSource = "this-extension"; await tracker.save(tabId, metadata);
+            }
+            restoration.push({ tabId, status: tab.discarded ? "restored" : "active", discarded: Boolean(tab.discarded) });
+          } finally { tracker.ownDiscards.delete(tabId); }
+        } catch (error) { restoration.push({ tabId, status: "failed", error: errorData(error) }); }
+      }
+      let refreshFailed = false;
+      const current = async id => { try { return await getTab(id); } catch (error) { refreshFailed = true; return { id, error: errorData(error) }; } };
+      // Never return the stale, possibly loaded tab objects from the move itself.
+      if (result.results) result.results = await Promise.all(result.results.map(async row => row.result ? { ...row, result: await current(row.tabId) } : { ...row, ...(own(row, "current") ? { current: await current(row.tabId) } : {}) }));
+      if (result.tabs) result.tabs = await Promise.all(result.tabs.map(tab => current(tab.id)));
+      return { ...result, discardRestoration: restoration, ...(refreshFailed || restoration.some(row => row.error) ? { partialFailure: true } : {}) };
+    };
     const batch = async (ids, operation, assertLive) => {
       const results = [];
       for (const tabId of ids) { try { assertLive?.(); results.push({ tabId, result: await operation(tabId) }); } catch (error) { results.push({ tabId, error: errorData(error) }); } }
@@ -373,33 +406,43 @@
           } finally { tracker.ownDiscards.delete(id); }
         }, context.assertLive);
         case "move_tabs": {
-          // Firefox moves the set together, preserving its native order semantics.
-          try {
-            await browser.tabs.move(p.tabIds, pick(p, ["windowId", "index"]));
-            return batch(p.tabIds, getTab, context.assertLive);
-          } catch (error) {
-            // The native call is not guaranteed transactional; report current state.
-            return { results: await Promise.all(p.tabIds.map(async tabId => ({ tabId, error: errorData(error), current: await getTab(tabId).catch(() => null) }))), partialFailure: true, stateMayHaveChanged: true };
-          }
+          return preserveDiscarded(p.tabIds, async () => {
+            // Firefox moves the set together, preserving its native order semantics.
+            try {
+              await browser.tabs.move(p.tabIds, pick(p, ["windowId", "index"]));
+              return batch(p.tabIds, getTab, context.assertLive);
+            } catch (error) {
+              // The native call is not guaranteed transactional; report current state.
+              return { results: await Promise.all(p.tabIds.map(async tabId => ({ tabId, error: errorData(error), current: await getTab(tabId).catch(() => null) }))), partialFailure: true, stateMayHaveChanged: true };
+            }
+          }, context);
         }
-        case "create_window": return formatWindow(await browser.windows.create(p));
+        case "create_window": return own(p, "tabId")
+          ? preserveDiscarded([p.tabId], async () => formatWindow(await browser.windows.create(p)), context)
+          : formatWindow(await browser.windows.create(p));
         case "update_window": return formatWindow(await browser.windows.update(p.windowId, pick(p, ["focused", "state"])));
         case "close_window": await browser.windows.remove(p.windowId); return { windowId: p.windowId, closed: true };
         case "list_groups": groupApi(); return { groups: await browser.tabGroups.query(pick(p, ["windowId"])) };
         case "group_tabs": {
           groupApi();
-          const properties = { tabIds: p.tabIds, ...(own(p, "groupId") ? { groupId: p.groupId } : { createProperties: pick(p, ["windowId"]) }) };
-          let id;
-          try { id = await browser.tabs.group(properties); }
-          catch (error) { return { results: p.tabIds.map(tabId => ({ tabId, error: errorData(error) })), partialFailure: true }; }
-          let group, updateError;
-          try { context.assertLive?.(); group = Object.keys(groupFields(p)).length ? await browser.tabGroups.update(id, groupFields(p)) : await browser.tabGroups.get(id); }
-          catch (error) { updateError = errorData(error); }
-          return { ...await batch(p.tabIds, getTab, context.assertLive), groupId: id, ...(group ? { group } : {}), ...(updateError ? { groupUpdateError: updateError, partialFailure: true } : {}) };
+          return preserveDiscarded(p.tabIds, async () => {
+            const properties = { tabIds: p.tabIds, ...(own(p, "groupId") ? { groupId: p.groupId } : { createProperties: pick(p, ["windowId"]) }) };
+            let id;
+            try { id = await browser.tabs.group(properties); }
+            catch (error) { return { results: p.tabIds.map(tabId => ({ tabId, error: errorData(error) })), partialFailure: true }; }
+            let group, updateError;
+            try { context.assertLive?.(); group = Object.keys(groupFields(p)).length ? await browser.tabGroups.update(id, groupFields(p)) : await browser.tabGroups.get(id); }
+            catch (error) { updateError = errorData(error); }
+            return { ...await batch(p.tabIds, getTab, context.assertLive), groupId: id, ...(group ? { group } : {}), ...(updateError ? { groupUpdateError: updateError, partialFailure: true } : {}) };
+          }, context);
         }
         case "ungroup_tabs": groupApi(); return batch(p.tabIds, async id => { await browser.tabs.ungroup(id); return getTab(id); }, context.assertLive);
         case "update_group": groupApi(); return browser.tabGroups.update(p.groupId, groupFields(p));
-        case "move_group": groupApi(); return browser.tabGroups.move(p.groupId, pick(p, ["windowId", "index"]));
+        case "move_group": {
+          groupApi();
+          const members = await browser.tabs.query({ groupId: p.groupId });
+          return preserveDiscarded(members.map(tab => tab.id), () => browser.tabGroups.move(p.groupId, pick(p, ["windowId", "index"])), context);
+        }
         case "export_chunk": {
           if (!transfers) throw new BridgeError("EXPORT_UNAVAILABLE", "Aktualisierte Erweiterung neu laden.");
           const result = await transfers.chunk(p.transferId, p.index);

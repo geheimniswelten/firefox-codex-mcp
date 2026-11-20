@@ -18,6 +18,7 @@ Codex freut sich auf deine Befehle :kissing_closed_eyes:
   <summary><b>[EN] English</b></summary>
 
   - **Manage Firefox with AI**: tabs, windows, history, bookmarks, favorites and extensions (search/browse/close/move/...)
+    - Moving tabs/groups preserves their unloaded state, except for tabs that are active afterwards. Failed restoration is reported.
     - Search tabs/history by title, URL and time range. Bookmarks and folders, including those on the bookmarks toolbar (find/create/edit/move/delete)
   - Installation:
     - Local/[temporary](Install-temporarily.png): build.cmd -> install.cmd -> 1 or 2+3 -> about:debugging#/runtime/this-firefox -> Load Temporary Add-on -> extension\manifest.json, dist\*.zip or *.xpi (remains installed until the next browser restart)
@@ -54,6 +55,7 @@ Codex freut sich auf deine Befehle :kissing_closed_eyes:
   <summary><b>[DE] Deutsch</b></summary>
 
   - **Firefox mit KI verwalten**: Tabs/Fenster/Chronic/Lesezeichen/Favoriten/Plugins (suchen/durchsuchen/schließen/verschieben/...)
+    - Beim Verschieben von Tabs/Gruppen bleibt der Entladezustand erhalten, außer bei anschließend aktiven Tabs. Fehler beim Wiederherstellen werden gemeldet.
     - Tabs/Chronik nach Titel, URL und Zeitraum durchsuchen. Lesezeichen und Ordner einschließlich Symbolleiste (suchen/anlegen/bearbeiten/verschieben/löschen)
   - Inststallation:
     - lokal/[temporär](Install-temporarily.png): build.cmd -> install.cmd -> 1 or 2+3 -> about:debugging#/runtime/this-firefox -> Temmporätes Add-on laden -> extension\\manifest.json, dist\\*.zip or *.xpi (hält bis zum nächsten Neustart)
