@@ -1,6 +1,6 @@
 # Firefox ↔ Codex MCP
 
-Der Entwicklungsstand **1.0.9** enthält strukturierten DOM-Zugriff, getrennt freigegebene Seitenbedienung und eine vollständige Einstellungsseite für dauerhafte Seitenfilter. Freie JavaScript-Ausführung ist nicht verfügbar. Die neu gebauten ZIPs in `dist` sind unsigniert; zum Testen die lokale `extension/manifest.json` temporär laden. Für dauerhafte Installation die neue Version zunächst bei Mozilla signieren lassen.
+Der Entwicklungsstand **1.0.10** enthält strukturierten DOM-Zugriff, getrennt freigegebene Seitenbedienung und eine vollständige Einstellungsseite für dauerhafte Seitenfilter. Freie JavaScript-Ausführung ist nicht verfügbar. Die neu gebauten ZIPs in `dist` sind unsigniert; zum Testen die lokale `extension/manifest.json` temporär laden. Für dauerhafte Installation die neue Version zunächst bei Mozilla signieren lassen.
 
 Firefox-Erweiterung und lokaler MCP-Server für die vorhandenen Firefox-Fenster, Tabs, nativen Tabgruppen, installierten Erweiterungen, Chronik, Lesezeichen und Seiteninhalte. Die Verbindung nutzt Firefox Native Messaging, einen ausschließlich an `127.0.0.1` gebundenen Host mit Zugriffstoken und MCP über Standard-Ein-/Ausgabe. Es ist kein OpenAI-API-Schlüssel nötig.
 
@@ -394,6 +394,8 @@ Das Firefox-Manifest deklariert die Weitergabe von Browseraktivität, Lesezeiche
 Der geprüfte Stand und die Ergebnisse der Tests mit echtem Firefox sind in [TESTING.md](TESTING.md) dokumentiert.
 
 Unter Windows genügt ein Doppelklick auf **`build.cmd` im Repository-Hauptverzeichnis**. Der Starter findet Node.js wie der Installer, installiert die Entwicklungsabhängigkeiten aus der Lockdatei, prüft Syntax und Manifest, baut das SingleFile-Bundle sowie alle Einrichtungsskripte neu, erzeugt beide ZIPs unter `dist/` und führt den lokalen AMO-Linter aus. Das Ergebnisfenster bleibt bis zur Taste `0` offen. Der Build verwendet die vorhandene Versionsnummer und führt keine Registrierung oder Installation des Native Hosts aus. `install.cmd` und `install.ps1` erzeugen die lokale Einrichtung; ZIP-Pakete entstehen mit dem Build-Starter.
+
+Sind lokal AMO-Zugangsdaten eingerichtet, fragt `build.cmd` nach dem erfolgreichen Build, ob diese Version signiert werden soll (Vorgabe: Nein). Ohne lokale Einrichtung erscheint keine Frage und es wird nichts hochgeladen. Einmalige Einrichtung: `SIGN.cmd -SetupCredentials`. Die Zugangsdaten werden außerhalb des Repositorys für den Windows-Benutzer verschlüsselt gespeichert. `SIGN.cmd` lässt sich auch separat starten, um einen Upload fortzusetzen oder eine bereits manuell eingereichte Version abzuholen. Die signierte XPI erhält den von `RELEASE.cmd` erwarteten Dateinamen; das Release-Skript bleibt unverändert. Anleitung und Optionen: [AMO-Signierung](docs/AMO-signing.md).
 
 Für einen Aufruf ohne wartendes Ergebnisfenster:
 
