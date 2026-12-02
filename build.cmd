@@ -4,7 +4,7 @@ rem Keep Windows PowerShell 5.1 independent of PowerShell 7 module paths.
 set "PSModulePath="
 echo Firefox - Codex MCP: ZIPs bauen
 echo.
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1" %*
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1" -AskSign %*
 set "operationExit=%errorlevel%"
 echo.
 if "%operationExit%" == "0" (

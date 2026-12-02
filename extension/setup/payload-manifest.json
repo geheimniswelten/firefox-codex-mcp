@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.9",
+  "version": "1.0.10",
   "registrationRevision": 1,
-  "archiveSha256": "e0a37c011181a1104ac70f5f10e36e35745ef9598934967d8f141bf7a7a7a7fb",
+  "archiveSha256": "5616c3f8630e55051f11510622651047f9dd375ef1669765ab5a6fab5a909d83",
   "files": [
     {
       "path": "LICENSE.md",
@@ -10,15 +10,15 @@
     },
     {
       "path": "PORT_RESERVATION.md",
-      "sha256": "a5e2ad08234f5307c961eb43289fea407f21c7164ff1867843227a2e6069eb4d"
+      "sha256": "c36843ad373cf367d47595c6beb9b586608fa4451990c3dcf7f88e3e669d9776"
     },
     {
       "path": "PROTOCOL.md",
-      "sha256": "e0946cdd9bb56141947084beadcd9e3bf3691218a3216ea31c3ea0e14ba64f22"
+      "sha256": "9e8beb2702b3340e03a3bb96311fefb3470364d235c2817a03c9238e30220f39"
     },
     {
       "path": "README.md",
-      "sha256": "54662b9312af9ba47a699b16abfe0f34a87c2efef28aebf3801c7fffbb1855f0"
+      "sha256": "e7eee12b99e60fcf6ae8a8a7dbda17238e1873ebb8812f46d16e117079447987"
     },
     {
       "path": "install.ps1",
@@ -26,11 +26,11 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "a3f7f938d52d65c08060053d6545785a5067fc01d2d663ae580e0764061d9cd9"
+      "sha256": "d9c7e0b428e4173b664a7df27c07b820c2c13bed74454eae7476ada257a238d5"
     },
     {
       "path": "package.json",
-      "sha256": "292d4cf3df379aa3c3627b370e467bc3fbf9ffbb8f9c0c447aea8843ce25bcb5"
+      "sha256": "047dd06113c9b3649e380da044ef67bb6f1ae2ca2afe464ed4c84db1185b563c"
     },
     {
       "path": "scripts/client-config.mjs",
@@ -62,11 +62,11 @@
     },
     {
       "path": "scripts/ports.mjs",
-      "sha256": "3d0882c82ecb29b9c6735d9e3c432ebc73b0e2e0a7f8ba9b50c632b638f317d4"
+      "sha256": "7de33c524182ade887a2b7c41310bd5edc5d3d87c43ea0bd4dde6292e7e1f3e7"
     },
     {
       "path": "scripts/registration.mjs",
-      "sha256": "0b89f5d4a47fdaf67eaec8667173fc9c0ca6f446da646493292e44be6ead1130"
+      "sha256": "feb5d87962822317ad23056bc4e380dbe94dbfe8687b8ad4293b366bb226ebc0"
     },
     {
       "path": "scripts/setup.mjs",
@@ -74,15 +74,15 @@
     },
     {
       "path": "scripts/windows-port-reservation.cs",
-      "sha256": "f289091cd18462aca4e55d96b8c1837968251a26e6a5a17eb9c1d4b87e9bfdc0"
+      "sha256": "7a5fd49722a04d31aed2221c2f39648062862d3e3ab0339e5a14464434867b52"
     },
     {
       "path": "scripts/windows-port-reservation.ps1",
-      "sha256": "3280719d23963fe4c03ed409f707a116f6ae3076c00ed27ead57e8c50cb474c3"
+      "sha256": "a03aa8c56888cbea79322a86c0da1b0f6229c5b84d30d0c6712cee76c3fbbb10"
     },
     {
       "path": "server/bridge-client.mjs",
-      "sha256": "64223cc7134f7c71f3774f5d9d473ae00d9bce143b85d5e23a7bd9b0fb9f8e16"
+      "sha256": "e33aa6075e03b8913489ff8531ca1c2e732decd4c50c851d582e37a92d347004"
     },
     {
       "path": "server/config.mjs",
@@ -90,7 +90,7 @@
     },
     {
       "path": "server/diagnostics.mjs",
-      "sha256": "48fc73cb6e7597d43cd080eb22d4a00640088264cab6437eedfadc88be40240c"
+      "sha256": "a2ebc9c62d4f94aa193dcadd1b46f708d1f6d7dc0dd10ea16bc3cdcdf90cfc18"
     },
     {
       "path": "server/exports.mjs",
@@ -102,15 +102,15 @@
     },
     {
       "path": "server/mcp.mjs",
-      "sha256": "bac0e064e1ffd595d109a30470645223f2c2ab7025d6c9a268ef6b2327a8e1b2"
+      "sha256": "4aa5f9b2971176a50ff7c55b2caa535d990d038cdd52092cc83fee5b2e71b8f0"
     },
     {
       "path": "server/native-host.mjs",
-      "sha256": "f66cf3417787792b2b5ad92b9d9e5f86c9bdc7989cac17f62cb955aca9acae2e"
+      "sha256": "8fc9da6af3b2d15776b76ba492c01d7c3e272427cdc12e557fb68ae56cf7b871"
     },
     {
       "path": "server/port-reservation.mjs",
-      "sha256": "869626b3bb98c7666b18824d05c79af00e3778f0d1964eaa7d5782f95f3520c1"
+      "sha256": "295465388c7eb1e0bb07c6844e9a93e24b782294d4f09c87527d34e7b4a26e6d"
     },
     {
       "path": "server/tools.mjs",
