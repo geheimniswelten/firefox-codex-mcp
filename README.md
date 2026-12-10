@@ -1,6 +1,6 @@
 # Firefox ↔ Codex MCP
 
-Der Entwicklungsstand **1.0.11** enthält strukturierten DOM-Zugriff, getrennt freigegebene Seitenbedienung und eine vollständige Einstellungsseite für dauerhafte Seitenfilter. Freie JavaScript-Ausführung ist nicht verfügbar. Die neu gebauten ZIPs in `dist` sind unsigniert; zum Testen die lokale `extension/manifest.json` temporär laden. Für dauerhafte Installation die neue Version zunächst bei Mozilla signieren lassen.
+Der Entwicklungsstand **1.0.12** enthält strukturierten DOM-Zugriff, getrennt freigegebene Seitenbedienung und eine vollständige Einstellungsseite für dauerhafte Seitenfilter. Freie JavaScript-Ausführung ist nicht verfügbar. Die neu gebauten ZIPs in `dist` sind unsigniert; zum Testen die lokale `extension/manifest.json` temporär laden. Für dauerhafte Installation die neue Version zunächst bei Mozilla signieren lassen.
 
 Firefox-Erweiterung und lokaler MCP-Server für die vorhandenen Firefox-Fenster, Tabs, nativen Tabgruppen, installierten Erweiterungen, Chronik, Lesezeichen und Seiteninhalte. Die Verbindung nutzt Firefox Native Messaging, einen ausschließlich an `127.0.0.1` gebundenen Host mit Zugriffstoken und MCP über Standard-Ein-/Ausgabe. Es ist kein OpenAI-API-Schlüssel nötig.
 

@@ -1,5 +1,18 @@
 @echo off
 setlocal DisableDelayedExpansion
+rem Keep the result visible on double-click, including early exits below.
+call :release_main
+set "RELEASE_EXIT=%errorlevel%"
+echo.
+if not "%RELEASE_EXIT%"=="0" echo Release-Script beendet. Fehlercode: %RELEASE_EXIT%
+if "%RELEASE_NONINTERACTIVE%"=="1" goto :release_exit
+if "%RELEASE_NO_PAUSE%"=="1" goto :release_exit
+choice /C 0 /N /M "Zum Schliessen 0 druecken: "
+:release_exit
+exit /b %RELEASE_EXIT%
+
+:release_main
+set "NOTES_TEMP_FILE="
 rem GitHub CLI installieren: winget install --id GitHub.cli
 rem Einmalig anmelden: gh auth login
 
@@ -11,7 +24,13 @@ cd /d "%~dp0"
 where git >nul 2>&1 || (echo Git fehlt. & exit /b 1)
 where gh >nul 2>&1
 if errorlevel 1 if exist "%ProgramFiles%\GitHub CLI\gh.exe" set "PATH=%ProgramFiles%\GitHub CLI;%PATH%"
-where gh >nul 2>&1 || (echo GitHub CLI fehlt: winget install --id GitHub.cli & exit /b 1)
+if errorlevel 1 if defined ProgramW6432 if exist "%ProgramW6432%\GitHub CLI\gh.exe" set "PATH=%ProgramW6432%\GitHub CLI;%PATH%"
+where gh >nul 2>&1 && goto :gh_ready
+echo GitHub CLI fehlt.
+if exist "%~dp0Install-GitHub-CLI.cmd" echo Bitte zuerst Install-GitHub-CLI.cmd ausfuehren.
+if not exist "%~dp0Install-GitHub-CLI.cmd" echo Installation: winget install --id GitHub.cli
+exit /b 1
+:gh_ready
 gh auth status >nul 2>&1
 if not errorlevel 1 goto :authenticated
 echo GitHub-Anmeldung erforderlich ...
@@ -49,18 +68,40 @@ if /i "%VERSION_FORMAT%"=="json" if exist "%VERSION_FILE%" for /f "delims=" %%V 
 if "%VERSION_TRIM_BUILD%"=="1" for /f "delims=-" %%V in ("%DEFAULT_VERSION%") do set "DEFAULT_VERSION=%%V"
 set "VERSION=%RELEASE_VERSION%"
 if defined VERSION goto :version_ready
-set /p "VERSION=Versionsnummer ohne v [%DEFAULT_VERSION%]: "
+:version_prompt
+set "VERSION="
+if "%RELEASE_NONINTERACTIVE%"=="1" goto :version_default
+set /p "VERSION=Versionsnummer ohne v [%DEFAULT_VERSION%], 0 = Abbrechen: "
+:version_default
 if not defined VERSION set "VERSION=%DEFAULT_VERSION%"
 :version_ready
+if "%VERSION%"=="0" goto :cancel
 powershell.exe -NoProfile -Command "if ($env:VERSION -notmatch '^\d+(\.\d+)+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$') { exit 1 }"
-if errorlevel 1 (echo Ungueltige Versionsnummer. & exit /b 1)
+if errorlevel 1 (echo Ungueltige Versionsnummer. & goto :version_retry)
 set "TAG=%TAG_PREFIX%%VERSION%"
 call set "ASSET_FILES=%%ASSET_MASK:{VERSION}=%VERSION%%%"
 call set "RELEASE_TITLE=%%TITLE_TEMPLATE:{VERSION}=%VERSION%%%"
 
 echo.
 echo Dateien fuer %TAG%:
-dir /b /a-d /o-d "%ASSET_FILES%" || (echo Keine passende Datei. & exit /b 1)
+dir /b /a-d /o-d "%ASSET_FILES%" 2>nul || goto :missing_asset
+goto :assets_ready
+
+:missing_asset
+echo Keine fertige Datei fuer Version %VERSION% gefunden.
+echo Erwartet: %ASSET_FILES%
+echo RELEASE.cmd erstellt keine Release-Dateien.
+echo Bitte die erwartete Datei zuerst gemaess Projektanleitung erzeugen.
+if exist "%~dp0build.cmd" echo Bitte dazu build.cmd selbst ausfuehren.
+if exist "%~dp0SIGN.cmd" echo Falls noetig, eine noch fehlende Signierung mit SIGN.cmd abschliessen.
+:version_retry
+if defined RELEASE_VERSION exit /b 1
+if "%RELEASE_NONINTERACTIVE%"=="1" exit /b 1
+echo Version erneut waehlen oder mit 0 abbrechen.
+echo.
+goto :version_prompt
+
+:assets_ready
 set "NOTES_TEMP_FILE="
 if not defined NOTES_TEMPLATE_FILE goto :notes_input
 if not exist "%NOTES_TEMPLATE_FILE%" (echo Release-Textdatei fehlt: "%NOTES_TEMPLATE_FILE%" & exit /b 1)
