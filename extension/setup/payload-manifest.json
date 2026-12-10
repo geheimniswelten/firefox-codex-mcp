@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.10",
+  "version": "1.0.11",
   "registrationRevision": 1,
-  "archiveSha256": "5616c3f8630e55051f11510622651047f9dd375ef1669765ab5a6fab5a909d83",
+  "archiveSha256": "0af5d9d91d75cad9633aec820b042c36ea3734d6fda19804f58d6bc3d336ccc5",
   "files": [
     {
       "path": "LICENSE.md",
@@ -14,11 +14,11 @@
     },
     {
       "path": "PROTOCOL.md",
-      "sha256": "9e8beb2702b3340e03a3bb96311fefb3470364d235c2817a03c9238e30220f39"
+      "sha256": "ffc6f6692e9518e9bf9d1268868682e940c375fe6caebb2cc448c18a2a33ade1"
     },
     {
       "path": "README.md",
-      "sha256": "e7eee12b99e60fcf6ae8a8a7dbda17238e1873ebb8812f46d16e117079447987"
+      "sha256": "4029b347225ef146d8612648d57c2b1e2f23ec8bc2612408deed45cecb8adc9b"
     },
     {
       "path": "install.ps1",
@@ -26,11 +26,11 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "d9c7e0b428e4173b664a7df27c07b820c2c13bed74454eae7476ada257a238d5"
+      "sha256": "83169dde57cf643dba1f7dfa445e66da6f94ceb9bef726d293c14ef10a19499a"
     },
     {
       "path": "package.json",
-      "sha256": "047dd06113c9b3649e380da044ef67bb6f1ae2ca2afe464ed4c84db1185b563c"
+      "sha256": "a0ea63edec79c2d0975cd6238f9dbbf6877d43787dc135c44bbbb9a55e161d32"
     },
     {
       "path": "scripts/client-config.mjs",
@@ -66,7 +66,7 @@
     },
     {
       "path": "scripts/registration.mjs",
-      "sha256": "feb5d87962822317ad23056bc4e380dbe94dbfe8687b8ad4293b366bb226ebc0"
+      "sha256": "7aa4fb4f0cb348f8991c0d990235c621fdcb302cbbcb1690d2fcbc3112a1cd0c"
     },
     {
       "path": "scripts/setup.mjs",
@@ -102,11 +102,11 @@
     },
     {
       "path": "server/mcp.mjs",
-      "sha256": "4aa5f9b2971176a50ff7c55b2caa535d990d038cdd52092cc83fee5b2e71b8f0"
+      "sha256": "85249244d965755c78f6e2ca89e73e2de677cb366207c3ad7fbb33d64c280059"
     },
     {
       "path": "server/native-host.mjs",
-      "sha256": "8fc9da6af3b2d15776b76ba492c01d7c3e272427cdc12e557fb68ae56cf7b871"
+      "sha256": "1bcc6c7213294d465efa59a82214a1dd0b388c6b9ec915fb80234164b0eb1f2f"
     },
     {
       "path": "server/port-reservation.mjs",

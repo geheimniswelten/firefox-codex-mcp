@@ -61,6 +61,16 @@ call set "RELEASE_TITLE=%%TITLE_TEMPLATE:{VERSION}=%VERSION%%%"
 echo.
 echo Dateien fuer %TAG%:
 dir /b /a-d /o-d "%ASSET_FILES%" || (echo Keine passende Datei. & exit /b 1)
+set "NOTES_TEMP_FILE="
+if not defined NOTES_TEMPLATE_FILE goto :notes_input
+if not exist "%NOTES_TEMPLATE_FILE%" (echo Release-Textdatei fehlt: "%NOTES_TEMPLATE_FILE%" & exit /b 1)
+set "NOTES_FILE=%NOTES_TEMPLATE_FILE%"
+echo.
+echo Release Notes aus "%NOTES_FILE%":
+type "%NOTES_FILE%" || exit /b 1
+goto :notes_file_ready
+
+:notes_input
 set "NOTES=%NOTES_DEFAULT%"
 if "%RELEASE_NONINTERACTIVE%"=="1" goto :notes_ready
 set "NOTES="
@@ -70,8 +80,10 @@ if not defined NOTES set "NOTES=%NOTES_DEFAULT%"
 
 rem Notes werden ueber die Umgebung gelesen, auch bei Sonderzeichen wie ^&.
 set "NOTES_FILE=%TEMP%\github-release-%RANDOM%-%RANDOM%.txt"
+set "NOTES_TEMP_FILE=%NOTES_FILE%"
 powershell.exe -NoProfile -Command "[IO.File]::WriteAllText($env:NOTES_FILE, $env:NOTES, [Text.UTF8Encoding]::new($false))" || exit /b 1
 
+:notes_file_ready
 echo.
 echo Repository: %REPO%
 echo Tag: %TAG%
@@ -96,16 +108,16 @@ git push "%REMOTE%" "refs/tags/%TAG%:refs/tags/%TAG%" || goto :failed
 
 gh release create "%TAG%" "%ASSET_FILES%" --repo "%REPO%" --title "%RELEASE_TITLE%" --notes-file "%NOTES_FILE%" --verify-tag || goto :failed
 
-del "%NOTES_FILE%" >nul 2>&1
+if defined NOTES_TEMP_FILE del "%NOTES_TEMP_FILE%" >nul 2>&1
 echo Release %TAG% erstellt.
 exit /b 0
 
 :cancel
-del "%NOTES_FILE%" >nul 2>&1
+if defined NOTES_TEMP_FILE del "%NOTES_TEMP_FILE%" >nul 2>&1
 echo Abgebrochen.
 exit /b 1
 
 :failed
-del "%NOTES_FILE%" >nul 2>&1
+if defined NOTES_TEMP_FILE del "%NOTES_TEMP_FILE%" >nul 2>&1
 echo Fehler. Tag oder Release koennen bereits teilweise vorhanden sein; bitte auf GitHub pruefen.
 exit /b 1
